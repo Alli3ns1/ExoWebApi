@@ -12,33 +12,34 @@
 </p>
 
 <p align="center">
-  Web API REST desenvolvida em <strong>ASP.NET Core</strong> com <strong>Entity Framework Core</strong> e <strong>SQL Server</strong> para listagem e gerenciamento de projetos da empresa <strong>ExoApi</strong>.
+  Web API REST desenvolvida em <strong>ASP.NET Core</strong> com <strong>Entity Framework Core</strong> e <strong>SQL Server</strong> para gerenciamento completo (CRUD) de projetos da empresa <strong>ExoApi</strong>.
 </p>
 
 ---
 
 ## 📋 Sobre o Projeto
 
-API desenvolvida como primeira etapa do sistema de gerenciamento de projetos da **ExoApi**. A aplicação conecta-se ao banco de dados **SQL Server** via **Entity Framework Core**, utilizando o padrão **Repository**, e expõe o endpoint `GET /api/projetos` para consulta dos projetos cadastrados diretamente no navegador.
+API REST desenvolvida para o gerenciamento de projetos da **ExoApi**. A aplicação conecta-se ao banco de dados **SQL Server** via **Entity Framework Core**, utilizando o padrão **Repository**, e expõe endpoints completos para listagem, busca por ID, cadastro, atualização e remoção de projetos.
 
-> **Próxima etapa:** implementação dos demais métodos CRUD (`POST`, `PUT`, `DELETE`) e autenticação JWT.
+> **Próxima etapa:** implementação da autenticação de usuários com JWT Bearer.
 
 ---
 
 ## 🏗️ Arquitetura
 
 ```
-📦 Exo.WebApi
+📦 ExoWebApi
  ┣ 📂 Contexts
  ┃ ┗ 📄 ExoContext.cs           → Configuração do DbContext e conexão com o SQL Server
  ┣ 📂 Controllers
- ┃ ┗ 📄 ProjetosController.cs   → Controlador da API (rota api/projetos)
+ ┃ ┗ 📄 ProjetosController.cs   → Controlador da API com endpoints CRUD (api/projetos)
  ┣ 📂 Models
  ┃ ┗ 📄 Projeto.cs              → Entidade Projeto (Id, NomeDoProjeto, Area, Status)
  ┣ 📂 Repositories
- ┃ ┗ 📄 ProjetoRepository.cs    → Camada de acesso aos dados (método Listar)
+ ┃ ┗ 📄 ProjetoRepository.cs    → Camada de acesso aos dados (Listar, BuscarporId, Cadastrar, Atualizar, Deletar)
  ┣ 📂 Properties
  ┃ ┗ 📄 launchSettings.json     → Perfis de execução e portas locais
+ ┣ 📄 cria-db.sql               → Script SQL para criação do banco ExoApi e dados iniciais
  ┣ 📄 Program.cs                → Injeção de dependência e pipeline HTTP
  ┗ 📄 Exo.WebApi.csproj
 ```
@@ -47,7 +48,7 @@ API desenvolvida como primeira etapa do sistema de gerenciamento de projetos da 
 |--------|-----------------|
 | **Context** | Gerencia a conexão com o banco de dados e mapeia os `DbSet`s |
 | **Model** | Define a estrutura da entidade `Projeto` |
-| **Repository** | Isola as operações de consulta e manipulação no banco |
+| **Repository** | Isola as operações CRUD no banco de dados |
 | **Controller** | Recebe as requisições HTTP e retorna os códigos de status e JSON |
 
 ---
@@ -55,10 +56,25 @@ API desenvolvida como primeira etapa do sistema de gerenciamento de projetos da 
 ## ✨ Funcionalidades
 
 - [x] Conexão com banco de dados **SQL Server** (`ExoApi`) via **EF Core**
-- [x] Endpoint `GET /api/projetos` para listagem de projetos cadastrados
 - [x] Arquitetura em camadas com padrão **Repository**
-- [ ] Cadastro, busca por ID, atualização e exclusão (`POST`, `PUT`, `DELETE`) *(próxima etapa)*
-- [ ] Autenticação de usuários com **JWT Bearer** *(planejado)*
+- [x] Listagem de todos os projetos (`GET /api/projetos`)
+- [x] Busca de projeto por ID (`GET /api/projetos/{id}`)
+- [x] Cadastro de novo projeto (`POST /api/projetos`)
+- [x] Atualização de projeto existente (`PUT /api/projetos/{id}`)
+- [x] Remoção de projeto (`DELETE /api/projetos/{id}`)
+- [ ] Autenticação de usuários com **JWT Bearer** *(próxima etapa)*
+
+---
+
+## 🔗 Endpoints
+
+| Método | Rota | Descrição | Retorno |
+|--------|------|-----------|---------|
+| `GET` | `/api/projetos` | Lista todos os projetos | `200 OK` |
+| `GET` | `/api/projetos/{id}` | Busca um projeto pelo ID | `200 OK` / `404 Not Found` |
+| `POST` | `/api/projetos` | Cadastra um novo projeto | `201 Created` |
+| `PUT` | `/api/projetos/{id}` | Atualiza um projeto existente | `204 No Content` |
+| `DELETE` | `/api/projetos/{id}` | Remove um projeto pelo ID | `204 No Content` / `400 Bad Request` |
 
 ---
 
@@ -96,7 +112,7 @@ dotnet run
 
 > Se estiver rodando em uma máquina apenas com SDK/runtime .NET mais recente (ex.: .NET 10/11), utilize: `dotnet run --roll-forward Major`
 
-Acesse no navegador: **`http://localhost:5038/api/projetos`** (ou `https://localhost:7154/api/projetos`)
+URL base local: **`http://localhost:5038/api/projetos`** (ou `https://localhost:7154/api/projetos`)
 
 ---
 
@@ -125,6 +141,16 @@ Resposta JSON em `GET /api/projetos`:
     "status": true
   }
 ]
+```
+
+Exemplo de corpo JSON para `POST /api/projetos` e `PUT /api/projetos/{id}`:
+
+```json
+{
+  "nomeDoProjeto": "Projeto D - Senai FIT",
+  "area": "Saúde",
+  "status": true
+}
 ```
 
 ---
