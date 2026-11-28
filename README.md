@@ -1,6 +1,6 @@
 <h1 align="center">
   <br>
-  🚀 ExoApi — API de Gerenciamento de Projetos
+  🚀 ExoApi — API de Gerenciamento de Projetos e Usuários
   <br>
 </h1>
 
@@ -12,14 +12,14 @@
 </p>
 
 <p align="center">
-  Web API REST desenvolvida em <strong>ASP.NET Core</strong> com <strong>Entity Framework Core</strong> e <strong>SQL Server</strong> para gerenciamento completo (CRUD) de projetos da empresa <strong>ExoApi</strong>.
+  Web API REST desenvolvida em <strong>ASP.NET Core</strong> com <strong>Entity Framework Core</strong> e <strong>SQL Server</strong> para gerenciamento completo (CRUD) de projetos e usuários da empresa <strong>ExoApi</strong>.
 </p>
 
 ---
 
 ## 📋 Sobre o Projeto
 
-API REST desenvolvida para o gerenciamento de projetos da **ExoApi**. A aplicação conecta-se ao banco de dados **SQL Server** via **Entity Framework Core**, utilizando o padrão **Repository**, e expõe endpoints completos para listagem, busca por ID, cadastro, atualização e remoção de projetos.
+API REST desenvolvida para o gerenciamento de projetos e usuários da **ExoApi**. A aplicação conecta-se ao banco de dados **SQL Server** via **Entity Framework Core**, utilizando o padrão **Repository**, e expõe endpoints completos para listagem, busca por ID, cadastro, atualização e remoção de projetos e usuários.
 
 > **Próxima etapa:** implementação da autenticação de usuários com JWT Bearer.
 
@@ -30,13 +30,16 @@ API REST desenvolvida para o gerenciamento de projetos da **ExoApi**. A aplicaç
 ```
 📦 ExoWebApi
  ┣ 📂 Contexts
- ┃ ┗ 📄 ExoContext.cs           → Configuração do DbContext e conexão com o SQL Server
+ ┃ ┗ 📄 ExoContext.cs           → Configuração do DbContext (Projetos e Usuarios) e conexão com o SQL Server
  ┣ 📂 Controllers
- ┃ ┗ 📄 ProjetosController.cs   → Controlador da API com endpoints CRUD (api/projetos)
+ ┃ ┣ 📄 ProjetosController.cs   → Endpoints CRUD de Projetos (api/projetos)
+ ┃ ┗ 📄 UsuariosController.cs   → Endpoints CRUD de Usuários (api/usuarios)
  ┣ 📂 Models
- ┃ ┗ 📄 Projeto.cs              → Entidade Projeto (Id, NomeDoProjeto, Area, Status)
+ ┃ ┣ 📄 Projeto.cs              → Entidade Projeto (Id, NomeDoProjeto, Area, Status)
+ ┃ ┗ 📄 Usuario.cs              → Entidade Usuario (Id, Email, Senha)
  ┣ 📂 Repositories
- ┃ ┗ 📄 ProjetoRepository.cs    → Camada de acesso aos dados (Listar, BuscarporId, Cadastrar, Atualizar, Deletar)
+ ┃ ┣ 📄 ProjetoRepository.cs    → Acesso a dados de Projetos (Listar, BuscarporId, Cadastrar, Atualizar, Deletar)
+ ┃ ┗ 📄 UsuarioRepository.cs    → Acesso a dados de Usuários (Login, Listar, BuscaPorId, Cadastrar, Atualizar, Deletar)
  ┣ 📂 Properties
  ┃ ┗ 📄 launchSettings.json     → Perfis de execução e portas locais
  ┣ 📄 cria-db.sql               → Script SQL para criação do banco ExoApi e dados iniciais
@@ -46,9 +49,9 @@ API REST desenvolvida para o gerenciamento de projetos da **ExoApi**. A aplicaç
 
 | Camada | Responsabilidade |
 |--------|-----------------|
-| **Context** | Gerencia a conexão com o banco de dados e mapeia os `DbSet`s |
-| **Model** | Define a estrutura da entidade `Projeto` |
-| **Repository** | Isola as operações CRUD no banco de dados |
+| **Context** | Gerencia a conexão com o banco de dados e mapeia os `DbSet`s (`Projetos` e `Usuarios`) |
+| **Model** | Define a estrutura das entidades `Projeto` e `Usuario` |
+| **Repository** | Isola as operações CRUD e consulta de login no banco de dados |
 | **Controller** | Recebe as requisições HTTP e retorna os códigos de status e JSON |
 
 ---
@@ -57,16 +60,16 @@ API REST desenvolvida para o gerenciamento de projetos da **ExoApi**. A aplicaç
 
 - [x] Conexão com banco de dados **SQL Server** (`ExoApi`) via **EF Core**
 - [x] Arquitetura em camadas com padrão **Repository**
-- [x] Listagem de todos os projetos (`GET /api/projetos`)
-- [x] Busca de projeto por ID (`GET /api/projetos/{id}`)
-- [x] Cadastro de novo projeto (`POST /api/projetos`)
-- [x] Atualização de projeto existente (`PUT /api/projetos/{id}`)
-- [x] Remoção de projeto (`DELETE /api/projetos/{id}`)
+- [x] CRUD completo de **Projetos** (`GET`, `GET/{id}`, `POST`, `PUT/{id}`, `DELETE/{id}`)
+- [x] CRUD completo de **Usuários** (`GET`, `GET/{id}`, `POST`, `PUT/{id}`, `DELETE/{id}`)
+- [x] Método `Login` no `UsuarioRepository` preparado para autenticação
 - [ ] Autenticação de usuários com **JWT Bearer** *(próxima etapa)*
 
 ---
 
 ## 🔗 Endpoints
+
+### Projetos (`/api/projetos`)
 
 | Método | Rota | Descrição | Retorno |
 |--------|------|-----------|---------|
@@ -75,6 +78,16 @@ API REST desenvolvida para o gerenciamento de projetos da **ExoApi**. A aplicaç
 | `POST` | `/api/projetos` | Cadastra um novo projeto | `201 Created` |
 | `PUT` | `/api/projetos/{id}` | Atualiza um projeto existente | `204 No Content` |
 | `DELETE` | `/api/projetos/{id}` | Remove um projeto pelo ID | `204 No Content` / `400 Bad Request` |
+
+### Usuários (`/api/usuarios`)
+
+| Método | Rota | Descrição | Retorno |
+|--------|------|-----------|---------|
+| `GET` | `/api/usuarios` | Lista todos os usuários | `200 OK` |
+| `GET` | `/api/usuarios/{id}` | Busca um usuário pelo ID | `200 OK` / `404 Not Found` |
+| `POST` | `/api/usuarios` | Cadastra um novo usuário | `201 Created` |
+| `PUT` | `/api/usuarios/{id}` | Atualiza um usuário existente | `204 No Content` |
+| `DELETE` | `/api/usuarios/{id}` | Remove um usuário pelo ID | `204 No Content` / `400 Bad Request` |
 
 ---
 
@@ -112,7 +125,9 @@ dotnet run
 
 > Se estiver rodando em uma máquina apenas com SDK/runtime .NET mais recente (ex.: .NET 10/11), utilize: `dotnet run --roll-forward Major`
 
-URL base local: **`http://localhost:5038/api/projetos`** (ou `https://localhost:7154/api/projetos`)
+URLs base locais:
+- **`http://localhost:5038/api/projetos`** (ou `https://localhost:7154/api/projetos`)
+- **`http://localhost:5038/api/usuarios`** (ou `https://localhost:7154/api/usuarios`)
 
 ---
 
@@ -143,14 +158,21 @@ Resposta JSON em `GET /api/projetos`:
 ]
 ```
 
-Exemplo de corpo JSON para `POST /api/projetos` e `PUT /api/projetos/{id}`:
+Resposta JSON em `GET /api/usuarios`:
 
 ```json
-{
-  "nomeDoProjeto": "Projeto D - Senai FIT",
-  "area": "Saúde",
-  "status": true
-}
+[
+  {
+    "id": 1,
+    "email": "email@sp.br",
+    "senha": "1234"
+  },
+  {
+    "id": 2,
+    "email": "email_dois@sp.br",
+    "senha": "1234"
+  }
+]
 ```
 
 ---
