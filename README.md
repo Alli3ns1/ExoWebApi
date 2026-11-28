@@ -9,19 +9,18 @@
   <img alt="C#" src="https://img.shields.io/badge/C%23-239120?style=for-the-badge&logo=c-sharp&logoColor=white"/>
   <img alt="Entity Framework Core" src="https://img.shields.io/badge/EF_Core-6.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white"/>
   <img alt="SQL Server" src="https://img.shields.io/badge/SQL_Server-CC2927?style=for-the-badge&logo=microsoft-sql-server&logoColor=white"/>
+  <img alt="JWT" src="https://img.shields.io/badge/JWT-Bearer-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white"/>
 </p>
 
 <p align="center">
-  Web API REST desenvolvida em <strong>ASP.NET Core</strong> com <strong>Entity Framework Core</strong> e <strong>SQL Server</strong> para gerenciamento completo (CRUD) de projetos e usuários da empresa <strong>ExoApi</strong>.
+  Web API REST desenvolvida em <strong>ASP.NET Core</strong> com <strong>Entity Framework Core</strong>, <strong>SQL Server</strong>, documentação <strong>Swagger</strong> e autenticação <strong>JWT Bearer</strong> para gerenciamento de projetos e usuários da empresa <strong>ExoApi</strong>.
 </p>
 
 ---
 
 ## 📋 Sobre o Projeto
 
-API REST desenvolvida para o gerenciamento de projetos e usuários da **ExoApi**. A aplicação conecta-se ao banco de dados **SQL Server** via **Entity Framework Core**, utilizando o padrão **Repository**, e expõe endpoints completos para listagem, busca por ID, cadastro, atualização e remoção de projetos e usuários.
-
-> **Próxima etapa:** implementação da autenticação de usuários com JWT Bearer.
+API REST completa para o gerenciamento de projetos e usuários da **ExoApi**. A aplicação conecta-se ao banco de dados **SQL Server** via **Entity Framework Core**, utilizando o padrão **Repository**, e conta com autenticação baseada em **JWT (JSON Web Token)** para proteger operações sensíveis de atualização e remoção de usuários, além de documentação interativa via **Swagger**.
 
 ---
 
@@ -33,7 +32,7 @@ API REST desenvolvida para o gerenciamento de projetos e usuários da **ExoApi**
  ┃ ┗ 📄 ExoContext.cs           → Configuração do DbContext (Projetos e Usuarios) e conexão com o SQL Server
  ┣ 📂 Controllers
  ┃ ┣ 📄 ProjetosController.cs   → Endpoints CRUD de Projetos (api/projetos)
- ┃ ┗ 📄 UsuariosController.cs   → Endpoints CRUD de Usuários (api/usuarios)
+ ┃ ┗ 📄 UsuariosController.cs   → Endpoints de Usuários, Login JWT e rotas protegidas com [Authorize]
  ┣ 📂 Models
  ┃ ┣ 📄 Projeto.cs              → Entidade Projeto (Id, NomeDoProjeto, Area, Status)
  ┃ ┗ 📄 Usuario.cs              → Entidade Usuario (Id, Email, Senha)
@@ -43,7 +42,7 @@ API REST desenvolvida para o gerenciamento de projetos e usuários da **ExoApi**
  ┣ 📂 Properties
  ┃ ┗ 📄 launchSettings.json     → Perfis de execução e portas locais
  ┣ 📄 cria-db.sql               → Script SQL para criação do banco ExoApi e dados iniciais
- ┣ 📄 Program.cs                → Injeção de dependência e pipeline HTTP
+ ┣ 📄 Program.cs                → DI, configuração de autenticação JWT Bearer e Swagger
  ┗ 📄 Exo.WebApi.csproj
 ```
 
@@ -52,7 +51,7 @@ API REST desenvolvida para o gerenciamento de projetos e usuários da **ExoApi**
 | **Context** | Gerencia a conexão com o banco de dados e mapeia os `DbSet`s (`Projetos` e `Usuarios`) |
 | **Model** | Define a estrutura das entidades `Projeto` e `Usuario` |
 | **Repository** | Isola as operações CRUD e consulta de login no banco de dados |
-| **Controller** | Recebe as requisições HTTP e retorna os códigos de status e JSON |
+| **Controller** | Expõe as rotas HTTP, gera o token JWT e valida autorização (`[Authorize]`) |
 
 ---
 
@@ -61,9 +60,10 @@ API REST desenvolvida para o gerenciamento de projetos e usuários da **ExoApi**
 - [x] Conexão com banco de dados **SQL Server** (`ExoApi`) via **EF Core**
 - [x] Arquitetura em camadas com padrão **Repository**
 - [x] CRUD completo de **Projetos** (`GET`, `GET/{id}`, `POST`, `PUT/{id}`, `DELETE/{id}`)
-- [x] CRUD completo de **Usuários** (`GET`, `GET/{id}`, `POST`, `PUT/{id}`, `DELETE/{id}`)
-- [x] Método `Login` no `UsuarioRepository` preparado para autenticação
-- [ ] Autenticação de usuários com **JWT Bearer** *(próxima etapa)*
+- [x] Listagem, busca por ID, atualização e remoção de **Usuários**
+- [x] Autenticação **JWT Bearer** (`POST /api/usuarios`) com expiração de 30 minutos
+- [x] Proteção de rotas (`PUT /api/usuarios/{id}` e `DELETE /api/usuarios/{id}`) com `[Authorize]`
+- [x] Documentação interativa com **Swagger** (`/swagger`)
 
 ---
 
@@ -71,23 +71,23 @@ API REST desenvolvida para o gerenciamento de projetos e usuários da **ExoApi**
 
 ### Projetos (`/api/projetos`)
 
-| Método | Rota | Descrição | Retorno |
-|--------|------|-----------|---------|
-| `GET` | `/api/projetos` | Lista todos os projetos | `200 OK` |
-| `GET` | `/api/projetos/{id}` | Busca um projeto pelo ID | `200 OK` / `404 Not Found` |
-| `POST` | `/api/projetos` | Cadastra um novo projeto | `201 Created` |
-| `PUT` | `/api/projetos/{id}` | Atualiza um projeto existente | `204 No Content` |
-| `DELETE` | `/api/projetos/{id}` | Remove um projeto pelo ID | `204 No Content` / `400 Bad Request` |
+| Método | Rota | Auth | Descrição | Retorno |
+|--------|------|------|-----------|---------|
+| `GET` | `/api/projetos` | — | Lista todos os projetos | `200 OK` |
+| `GET` | `/api/projetos/{id}` | — | Busca um projeto pelo ID | `200 OK` / `404 Not Found` |
+| `POST` | `/api/projetos` | — | Cadastra um novo projeto | `201 Created` |
+| `PUT` | `/api/projetos/{id}` | — | Atualiza um projeto existente | `204 No Content` |
+| `DELETE` | `/api/projetos/{id}` | — | Remove um projeto pelo ID | `204 No Content` / `400 Bad Request` |
 
-### Usuários (`/api/usuarios`)
+### Usuários & Autenticação (`/api/usuarios`)
 
-| Método | Rota | Descrição | Retorno |
-|--------|------|-----------|---------|
-| `GET` | `/api/usuarios` | Lista todos os usuários | `200 OK` |
-| `GET` | `/api/usuarios/{id}` | Busca um usuário pelo ID | `200 OK` / `404 Not Found` |
-| `POST` | `/api/usuarios` | Cadastra um novo usuário | `201 Created` |
-| `PUT` | `/api/usuarios/{id}` | Atualiza um usuário existente | `204 No Content` |
-| `DELETE` | `/api/usuarios/{id}` | Remove um usuário pelo ID | `204 No Content` / `400 Bad Request` |
+| Método | Rota | Auth | Descrição | Retorno |
+|--------|------|------|-----------|---------|
+| `POST` | `/api/usuarios` | — | Autentica usuário e retorna token JWT | `200 OK` / `404 Not Found` |
+| `GET` | `/api/usuarios` | — | Lista todos os usuários | `200 OK` |
+| `GET` | `/api/usuarios/{id}` | — | Busca um usuário pelo ID | `200 OK` / `404 Not Found` |
+| `PUT` | `/api/usuarios/{id}` | `Bearer` | Atualiza um usuário existente | `204 No Content` / `401 Unauthorized` |
+| `DELETE` | `/api/usuarios/{id}` | `Bearer` | Remove um usuário pelo ID | `204 No Content` / `401 Unauthorized` / `400 Bad Request` |
 
 ---
 
@@ -125,54 +125,34 @@ dotnet run
 
 > Se estiver rodando em uma máquina apenas com SDK/runtime .NET mais recente (ex.: .NET 10/11), utilize: `dotnet run --roll-forward Major`
 
-URLs base locais:
-- **`http://localhost:5038/api/projetos`** (ou `https://localhost:7154/api/projetos`)
-- **`http://localhost:5038/api/usuarios`** (ou `https://localhost:7154/api/usuarios`)
+URLs locais:
+- **Swagger UI:** `http://localhost:5038/swagger` (ou `https://localhost:7154/swagger`)
+- **Projetos:** `http://localhost:5038/api/projetos`
+- **Usuários / Login:** `http://localhost:5038/api/usuarios`
 
 ---
 
 ## 🖥️ Preview
 
-Resposta JSON em `GET /api/projetos`:
+Autenticação via `POST /api/usuarios`:
 
 ```json
-[
-  {
-    "id": 1,
-    "nomeDoProjeto": "Projeto A - Obras BR",
-    "area": "Construção Civil",
-    "status": true
-  },
-  {
-    "id": 2,
-    "nomeDoProjeto": "Projeto B - SENAI Fest",
-    "area": "Eventos",
-    "status": false
-  },
-  {
-    "id": 3,
-    "nomeDoProjeto": "Projeto C - Hackathon Fest",
-    "area": "Eventos",
-    "status": true
-  }
-]
+// Request
+{
+  "email": "email@sp.br",
+  "senha": "1234"
+}
+
+// Response (200 OK)
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
 ```
 
-Resposta JSON em `GET /api/usuarios`:
+Uso do token nas rotas protegidas (`PUT` / `DELETE`):
 
-```json
-[
-  {
-    "id": 1,
-    "email": "email@sp.br",
-    "senha": "1234"
-  },
-  {
-    "id": 2,
-    "email": "email_dois@sp.br",
-    "senha": "1234"
-  }
-]
+```http
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ```
 
 ---
@@ -185,7 +165,8 @@ Resposta JSON em `GET /api/usuarios`:
 | **C#** | 10 | Linguagem principal |
 | **Entity Framework Core** | 6.0.0 | ORM e acesso a dados |
 | **SQL Server** | — | Banco de dados relacional |
-| **Swashbuckle (Swagger)** | 6.2.3 | Pacote de documentação OpenAPI |
+| **JWT Bearer (`JwtBearer`)** | 6.0.0 | Autenticação e autorização por token |
+| **Swashbuckle (Swagger)** | 6.2.3 | Documentação OpenAPI |
 
 ---
 
